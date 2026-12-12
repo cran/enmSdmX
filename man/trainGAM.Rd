@@ -29,58 +29,58 @@ trainGAM(
 \arguments{
 \item{data}{Data frame.}
 
-\item{resp}{Response variable. This is either the name of the column in \code{data} or an integer indicating the column in \code{data} that has the response variable. The default is to use the first column in \code{data} as the response.}
+\item{resp}{Response variable. This is either the name of the column in data or an integer indicating the column in data that has the response variable. The default is to use the first column in data as the response.}
 
-\item{preds}{Character vector or integer vector. Names of columns or column indices of predictors. The default is to use the second and subsequent columns in \code{data}.}
+\item{preds}{Character vector or integer vector. Names of columns or column indices of predictors. The default is to use the second and subsequent columns in data.}
 
 \item{gamma}{Initial penalty to degrees of freedom to use (larger ==> smoother fits).}
 
-\item{scale}{A numeric value indicating the "scale" parameter (see argument \code{scale} in \code{\link[mgcv]{gam}}). The default is 0 (which allows a single smoother for Poisson and binomial error families and unknown scale for all others.)}
+\item{scale}{A numeric value indicating the "scale" parameter (see argument scale in \code{\link[mgcv:gam]{mgcv::gam()}}). The default is 0 (which allows a single smoother for Poisson and binomial error families and unknown scale for all others.)}
 
-\item{smoothingBasis}{Character. Indicates the type of smoothing basis. The default is \code{'cs'} (cubic splines), but see \code{\link[mgcv]{smooth.terms}} for other options. This is the value of argument \code{bs} in a \code{\link[mgcv]{s}} function.}
+\item{smoothingBasis}{Character. Indicates the type of smoothing basis. The default is 'cs' (cubic splines), but see \code{\link[mgcv:smooth.terms]{mgcv::smooth.terms()}} for other options. This is the value of argument bs in a \code{\link[mgcv:s]{mgcv::s()}} function.}
 
-\item{interaction}{Character or \code{NULL}. Type of interaction term to use (\code{te}, \code{ts}, \code{s}, etc.). See \code{?te} (for example) for help on any one of these. If \code{NULL}, then interactions are not used.}
+\item{interaction}{Character or NULL. Type of interaction term to use (te, ts, s, etc.). See ?te (for example) for help on any one of these. If NULL, then interactions are not used.}
 
-\item{interceptOnly}{If \code{TRUE} (default) and model selection is enabled, then include an intercept-only model.}
+\item{interceptOnly}{If TRUE (default) and model selection is enabled, then include an intercept-only model.}
 
-\item{construct}{If \code{TRUE} (default), then construct the model by computing AICc for all univariate and bivariate models. Then add terms up to maximum set by \code{presPerTermInitial} and \code{maxTerms}.}
+\item{construct}{If TRUE (default), then construct the model by computing AICc for all univariate and bivariate models. Then add terms up to maximum set by presPerTermInitial and maxTerms.}
 
-\item{select}{If \code{TRUE} (default), then calculate AICc for all possible subsets of models and return the model with the lowest AICc of these. This step if performed \emph{after} model construction (if \code{construct} is \code{TRUE}).}
+\item{select}{If TRUE (default), then calculate AICc for all possible subsets of models and return the model with the lowest AICc of these. This step if performed \emph{after} model construction (if construct is TRUE).}
 
-\item{presPerTermInitial}{Positive integer. Minimum number of presences needed per model term for a term to be included in the model construction stage. Used only if \code{construct} is \code{TRUE}.}
+\item{presPerTermInitial}{Positive integer. Minimum number of presences needed per model term for a term to be included in the model construction stage. Used only if construct is TRUE.}
 
-\item{presPerTermFinal}{Positive integer. Minimum number of presence sites per term in initial starting model; used only if \code{select} is \code{TRUE}.}
+\item{presPerTermFinal}{Positive integer. Minimum number of presence sites per term in initial starting model; used only if select is TRUE.}
 
-\item{maxTerms}{Maximum number of terms to be used in any model, not including the intercept (default is 8). Used only if \code{construct} is \code{TRUE}.}
+\item{maxTerms}{Maximum number of terms to be used in any model, not including the intercept (default is 8). Used only if construct is TRUE.}
 
 \item{w}{Weights. Any of:
 \itemize{
-\item \code{TRUE}: Causes the total weight of presences to equal the total weight of absences (if \code{family='binomial'})
-    \item \code{FALSE}: Each datum is assigned a weight of 1.
- \item A numeric vector of weights, one per row in \code{data}.
-    \item The name of the column in \code{data} that contains site weights.
+\item TRUE: Causes the total weight of presences to equal the total weight of absences (if family='binomial')
+\item FALSE: Each datum is assigned a weight of 1.
+\item A numeric vector of weights, one per row in data.
+\item The name of the column in data that contains site weights.
 }}
 
-\item{family}{Name of family for data error structure (see \code{?family}).}
+\item{family}{Name of family for data error structure (see ?family).}
 
 \item{out}{Character vector. One or more values:
 \itemize{
-    \item    \code{'model'}: Model with the lowest AICc.
-    \item    \code{'models'}: All models evaluated, sorted from lowest to highest AICc (lowest is best).
-    \item    \code{'tuning'}: Data frame with tuning parameters, one row per model, sorted by AICc.
+\item 'model': Model with the lowest AICc.
+\item 'models': All models evaluated, sorted from lowest to highest AICc (lowest is best).
+\item 'tuning': Data frame with tuning parameters, one row per model, sorted by AICc.
 }}
 
-\item{cores}{Integer >= 1. Number of cores to use when calculating multiple models. Default is 1. If you have issues when \code{cores} > 1, please see the \code{\link{troubleshooting_parallel_operations}} guide.}
+\item{cores}{Integer >= 1. Number of cores to use when calculating multiple models. Default is 1. If you have issues when cores > 1, please see the \code{\link[=troubleshooting_parallel_operations]{troubleshooting_parallel_operations()}} guide.}
 
-\item{verbose}{Logical. If \code{TRUE} then display intermediate results on the display device.}
+\item{verbose}{Logical. If TRUE then display intermediate results on the display device.}
 
 \item{...}{Extra arguments (not used).}
 }
 \value{
-The object that is returned depends on the value of the \code{out} argument. It can be a model object, a data frame, a list of models, or a list of all two or more of these.
+The object that is returned depends on the value of the out argument. It can be a model object, a data frame, a list of models, or a list of all two or more of these.
 }
 \description{
-This function constructs a generalized additive model. By default, the model is constructed in a two-stage process.  First, the "construct" phase generates a series of simple models with univariate and bivariate interaction terms. These simple models are then ranked based on their AICc. Second, the "select" phase creates a "full" model from the simple models such that there is at least \code{presPerTermInitial} presences (if the response is binary) or data rows (if not) for each smooth term to be estimated (not counting the intercept). Finally, it selects the best model using AICc from all possible subsets of this "full" model. Its output is any or all of: a table with AICc for all evaluated models; all models evaluated in the "selection" phase; and/or the single model with the lowest AICc.
+This function constructs a generalized additive model. By default, the model is constructed in a two-stage process.  First, the "construct" phase generates a series of simple models with univariate and bivariate interaction terms. These simple models are then ranked based on their AICc. Second, the "select" phase creates a "full" model from the simple models such that there is at least presPerTermInitial presences (if the response is binary) or data rows (if not) for each smooth term to be estimated (not counting the intercept). Finally, it selects the best model using AICc from all possible subsets of this "full" model. Its output is any or all of: a table with AICc for all evaluated models; all models evaluated in the "selection" phase; and/or the single model with the lowest AICc.
 }
 \examples{
 \donttest{
@@ -245,65 +245,6 @@ names(maps) <- c('MaxEnt', 'MaxNet', 'GLM', 'GAM', 'NSs', 'BRTs', 'RFs')
 fun <- function() plot(occs, col='black', pch=3, add=TRUE)
 plot(maps, fun = fun, nc = 4)
 
-### compare model responses to BIO12 (mean annual precipitation)
-################################################################
-
-# make a data frame holding all other variables at mean across occurrences,
-# varying only BIO12
-occEnvMeans <- colMeans(occEnv, na.rm=TRUE)
-occEnvMeans <- rbind(occEnvMeans)
-occEnvMeans <- as.data.frame(occEnvMeans)
-climFrame <- occEnvMeans[rep(1, 100), ]
-rownames(climFrame) <- NULL
-
-minBio12 <- min(env$bio12)
-maxBio12 <- max(env$bio12)
-climFrame$bio12 <- seq(minBio12, maxBio12, length.out=100)
-
-predMx <- predictEnmSdm(mx, climFrame)
-predMn <- predictEnmSdm(mn, climFrame)
-predGl <- predictEnmSdm(gl, climFrame)
-predGa <- predictEnmSdm(ga, climFrame)
-predNat <- predictEnmSdm(ns, climFrame)
-predBrt <- predictEnmSdm(brt, climFrame)
-predRf <- predictEnmSdm(rf, climFrame)
-
-
-plot(climFrame$bio12, predMx,
-xlab='BIO12', ylab='Prediction', type='l', ylim=c(0, 1))
-
-lines(climFrame$bio12, predMn, lty='solid', col='red')
-lines(climFrame$bio12, predGl, lty='dotted', col='blue')
-lines(climFrame$bio12, predGa, lty='dashed', col='green')
-lines(climFrame$bio12, predNat, lty=4, col='purple')
-lines(climFrame$bio12, predBrt, lty=5, col='orange')
-lines(climFrame$bio12, predRf, lty=6, col='cyan')
-
-legend(
-   'topleft',
-   inset = 0.01,
-   legend = c(
-	'MaxEnt',
-	'MaxNet',
-	'GLM',
-	'GAM',
-	'NS',
-	'BRT',
-	'RF'
-   ),
-   lty = c(1, 1:6),
-   col = c(
-	'black',
-	'red',
-	'blue',
-	'green',
-	'purple',
-	'orange',
-	'cyan'
-   ),
-   bg = 'white'
-)
-
 ### compare response curves ###
 ###############################
 
@@ -323,5 +264,5 @@ print(responses)
 
 }
 \seealso{
-\code{\link[mgcv]{gam}}
+\code{\link[mgcv:gam]{mgcv::gam()}}
 }

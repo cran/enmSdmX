@@ -22,35 +22,35 @@ trainMaxNet(
 \arguments{
 \item{data}{Data frame or matrix. Contains a column indicating whether each row is a presence (1) or background (0) site, plus columns for environmental predictors.}
 
-\item{resp}{Character or integer. Name or column index of response variable. Default is to use the first column in \code{data}.}
+\item{resp}{Character or integer. Name or column index of response variable. Default is to use the first column in data.}
 
-\item{preds}{Character vector or integer vector. Names of columns or column indices of predictors. Default is to use the second and subsequent columns in \code{data}.}
+\item{preds}{Character vector or integer vector. Names of columns or column indices of predictors. Default is to use the second and subsequent columns in data.}
 
-\item{regMult}{Numeric vector. Values of the master regularization parameters (called \code{beta} in some publications) to test.}
+\item{regMult}{Numeric vector. Values of the master regularization parameters (called beta in some publications) to test.}
 
-\item{classes}{Character vector. Names of feature classes to use (either \code{default} to use \code{'lpqh'}) or any combination of \code{'lpqht'}, where \code{l} ==> linear features, \code{p} ==> product features, \code{q} ==> quadratic features, \code{h} ==> hinge features, and \code{t} ==> threshold features. Example: \code{c('l', 'p', 'q')}.}
+\item{classes}{Character vector. Names of feature classes to use (either default to use 'lpqh') or any combination of 'lpqht', where l ==> linear features, p ==> product features, q ==> quadratic features, h ==> hinge features, and t ==> threshold features. Example: c('l', 'p', 'q').}
 
-\item{testClasses}{Logical.  If \code{TRUE} (default) then test all possible combinations of classes (note that all tested models will at least have linear features). If \code{FALSE} then use the classes provided (these will not vary between models).}
+\item{testClasses}{Logical.  If TRUE (default) then test all possible combinations of classes (note that all tested models will at least have linear features). If FALSE then use the classes provided (these will not vary between models).}
 
-\item{dropOverparam}{Logical, if \code{TRUE} (default), drop models if they have more coefficients than training occurrences. It is possible for no models to fulfill this criterion, in which case no models will be returned.}
+\item{dropOverparam}{Logical, if TRUE (default), drop models if they have more coefficients than training occurrences. It is possible for no models to fulfill this criterion, in which case no models will be returned.}
 
-\item{forceLinear}{Logical. If \code{TRUE} (default) then require any tested models to include at least linear features.}
+\item{forceLinear}{Logical. If TRUE (default) then require any tested models to include at least linear features.}
 
 \item{out}{Character vector. One or more values:
 \itemize{
-    \item    \code{'model'}: Model with the lowest AICc.
-    \item    \code{'models'}: All models evaluated, sorted from lowest to highest AICc (lowest is best).
-    \item    \code{'tuning'}: Data frame with tuning parameters, one row per model, sorted by AICc.
+\item 'model': Model with the lowest AICc.
+\item 'models': All models evaluated, sorted from lowest to highest AICc (lowest is best).
+\item 'tuning': Data frame with tuning parameters, one row per model, sorted by AICc.
 }}
 
-\item{cores}{Number of cores to use. Default is 1. If you have issues when \code{cores} > 1, please see the \code{\link{troubleshooting_parallel_operations}} guide.}
+\item{cores}{Number of cores to use. Default is 1. If you have issues when cores > 1, please see the \code{\link[=troubleshooting_parallel_operations]{troubleshooting_parallel_operations()}} guide.}
 
-\item{verbose}{Logical. If \code{TRUE} report the AICc table.}
+\item{verbose}{Logical. If TRUE report the AICc table.}
 
 \item{...}{Extra arguments. Not used.}
 }
 \value{
-If \code{out = 'model'} this function returns an object of class \code{MaxEnt}. If \code{out = 'tuning'} this function returns a data frame with tuning parameters, log likelihood, and AICc for each model tried. If \code{out = c('model', 'tuning'} then it returns a list object with the \code{MaxEnt} object and the data frame.
+If out = 'model' this function returns an object of class MaxEnt. If out = 'tuning' this function returns a data frame with tuning parameters, log likelihood, and AICc for each model tried. If out = c('model', 'tuning' then it returns a list object with the MaxEnt object and the data frame.
 }
 \description{
 This function calculates the "best" MaxNet model using AICc across all possible combinations of a set of master regularization parameters and feature classes. The "best" model has the lowest AICc, with ties broken by number of features (fewer is better), regularization multiplier (higher better), then finally the number of coefficients (fewer better).
@@ -223,65 +223,6 @@ names(maps) <- c('MaxEnt', 'MaxNet', 'GLM', 'GAM', 'NSs', 'BRTs', 'RFs')
 fun <- function() plot(occs, col='black', pch=3, add=TRUE)
 plot(maps, fun = fun, nc = 4)
 
-### compare model responses to BIO12 (mean annual precipitation)
-################################################################
-
-# make a data frame holding all other variables at mean across occurrences,
-# varying only BIO12
-occEnvMeans <- colMeans(occEnv, na.rm=TRUE)
-occEnvMeans <- rbind(occEnvMeans)
-occEnvMeans <- as.data.frame(occEnvMeans)
-climFrame <- occEnvMeans[rep(1, 100), ]
-rownames(climFrame) <- NULL
-
-minBio12 <- min(env$bio12)
-maxBio12 <- max(env$bio12)
-climFrame$bio12 <- seq(minBio12, maxBio12, length.out=100)
-
-predMx <- predictEnmSdm(mx, climFrame)
-predMn <- predictEnmSdm(mn, climFrame)
-predGl <- predictEnmSdm(gl, climFrame)
-predGa <- predictEnmSdm(ga, climFrame)
-predNat <- predictEnmSdm(ns, climFrame)
-predBrt <- predictEnmSdm(brt, climFrame)
-predRf <- predictEnmSdm(rf, climFrame)
-
-
-plot(climFrame$bio12, predMx,
-xlab='BIO12', ylab='Prediction', type='l', ylim=c(0, 1))
-
-lines(climFrame$bio12, predMn, lty='solid', col='red')
-lines(climFrame$bio12, predGl, lty='dotted', col='blue')
-lines(climFrame$bio12, predGa, lty='dashed', col='green')
-lines(climFrame$bio12, predNat, lty=4, col='purple')
-lines(climFrame$bio12, predBrt, lty=5, col='orange')
-lines(climFrame$bio12, predRf, lty=6, col='cyan')
-
-legend(
-   'topleft',
-   inset = 0.01,
-   legend = c(
-	'MaxEnt',
-	'MaxNet',
-	'GLM',
-	'GAM',
-	'NS',
-	'BRT',
-	'RF'
-   ),
-   lty = c(1, 1:6),
-   col = c(
-	'black',
-	'red',
-	'blue',
-	'green',
-	'purple',
-	'orange',
-	'cyan'
-   ),
-   bg = 'white'
-)
-
 ### compare response curves ###
 ###############################
 
@@ -305,5 +246,5 @@ Phillips, S.J., Anderson, R.P., Dudík, M. Schapire, R.E., and Blair, M.E.  2017
 Warren, D.L. and S.N. Siefert. 2011. Ecological niche modeling in Maxent: The importance of model complexity and the performance of model selection criteria. \emph{Ecological Applications} 21:335-342. \doi{10.1890/10-1171.1}
 }
 \seealso{
-\code{\link[maxnet]{maxnet}}, \code{\link[predicts]{MaxEnt}}, \code{\link{trainMaxEnt}}
+\code{\link[maxnet:maxnet]{maxnet::maxnet()}}, \code{\link[predicts:MaxEnt]{predicts::MaxEnt()}}, \code{\link[=trainMaxEnt]{trainMaxEnt()}}
 }

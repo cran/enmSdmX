@@ -7,32 +7,32 @@
 predictMaxNet(model, newdata, clamp = TRUE, type = "cloglog", ...)
 }
 \arguments{
-\item{model}{Object of class \code{maxnet}.}
+\item{model}{Object of class maxnet.}
 
-\item{newdata}{Object of class \code{data.frame} or \code{SpatRaster} (\pkg{terra} package).}
+\item{newdata}{Object of class data.frame or SpatRaster (\strong{terra} package).}
 
-\item{clamp}{If \code{TRUE} (default), predict outside the range of training data by 'clamping' values to the last value.}
+\item{clamp}{If TRUE (default), predict outside the range of training data by 'clamping' values to the last value.}
 
 \item{type}{One of:
 \itemize{
-    \item        \code{cloglog} (default): Predictions are on a complementary log-log scale.
-    \item        \code{logistic}: Predictions are on a logistic scale (and thus technically the same to several decimal places as predictions from MaxEnt <=3.3.3k, except for differences in default features).
-    \item        \code{link}: Predictions are on the scale of the predictors.
-    \item        \code{exponential}: Predictions are on an exponential ('raw') scale.
+\item cloglog (default): Predictions are on a complementary log-log scale.
+\item logistic: Predictions are on a logistic scale (and thus technically the same to several decimal places as predictions from MaxEnt <=3.3.3k, except for differences in default features).
+\item link: Predictions are on the scale of the predictors.
+\item exponential: Predictions are on an exponential ('raw') scale.
 }}
 
 \item{...}{Other arguments (unused).}
 }
 \value{
-Numeric vector or \code{SpatRaster}
+Numeric vector or SpatRaster
 }
 \description{
-This function is the same as the \code{predict} function in the \pkg{maxnet} package, except that:
+This function is the same as the predict function in the \strong{maxnet} package, except that:
 \itemize{
-	\item	If the input is a data frame, the output is a vector as output (not a single-column matrix);
-	\item	If the input is a \code{SpatRaster}, the output is a \code{SpatRaster};
-	\item	The default output is on the cloglog scale;
-	\item   The function can be explicitly called (versus doing, say, \code{maxnet:::predict.maxnet}, which does not work even when that would be really useful...).
+\item If the input is a data frame, the output is a vector as output (not a single-column matrix);
+\item If the input is a SpatRaster, the output is a SpatRaster;
+\item The default output is on the cloglog scale;
+\item The function can be explicitly called (versus doing, say, maxnet:::predict.maxnet, which does not work even when that would be really useful...).
 }
 }
 \examples{
@@ -198,65 +198,6 @@ names(maps) <- c('MaxEnt', 'MaxNet', 'GLM', 'GAM', 'NSs', 'BRTs', 'RFs')
 fun <- function() plot(occs, col='black', pch=3, add=TRUE)
 plot(maps, fun = fun, nc = 4)
 
-### compare model responses to BIO12 (mean annual precipitation)
-################################################################
-
-# make a data frame holding all other variables at mean across occurrences,
-# varying only BIO12
-occEnvMeans <- colMeans(occEnv, na.rm=TRUE)
-occEnvMeans <- rbind(occEnvMeans)
-occEnvMeans <- as.data.frame(occEnvMeans)
-climFrame <- occEnvMeans[rep(1, 100), ]
-rownames(climFrame) <- NULL
-
-minBio12 <- min(env$bio12)
-maxBio12 <- max(env$bio12)
-climFrame$bio12 <- seq(minBio12, maxBio12, length.out=100)
-
-predMx <- predictEnmSdm(mx, climFrame)
-predMn <- predictEnmSdm(mn, climFrame)
-predGl <- predictEnmSdm(gl, climFrame)
-predGa <- predictEnmSdm(ga, climFrame)
-predNat <- predictEnmSdm(ns, climFrame)
-predBrt <- predictEnmSdm(brt, climFrame)
-predRf <- predictEnmSdm(rf, climFrame)
-
-
-plot(climFrame$bio12, predMx,
-xlab='BIO12', ylab='Prediction', type='l', ylim=c(0, 1))
-
-lines(climFrame$bio12, predMn, lty='solid', col='red')
-lines(climFrame$bio12, predGl, lty='dotted', col='blue')
-lines(climFrame$bio12, predGa, lty='dashed', col='green')
-lines(climFrame$bio12, predNat, lty=4, col='purple')
-lines(climFrame$bio12, predBrt, lty=5, col='orange')
-lines(climFrame$bio12, predRf, lty=6, col='cyan')
-
-legend(
-   'topleft',
-   inset = 0.01,
-   legend = c(
-	'MaxEnt',
-	'MaxNet',
-	'GLM',
-	'GAM',
-	'NS',
-	'BRT',
-	'RF'
-   ),
-   lty = c(1, 1:6),
-   col = c(
-	'black',
-	'red',
-	'blue',
-	'green',
-	'purple',
-	'orange',
-	'cyan'
-   ),
-   bg = 'white'
-)
-
 ### compare response curves ###
 ###############################
 
@@ -276,5 +217,5 @@ print(responses)
 
 }
 \seealso{
-\code{\link[terra]{predict}} from the \pkg{terra} package, and \code{\link[maxnet]{maxnet}} (see the \code{predict} function therein)
+\code{\link[terra:predict]{terra::predict()}} from the \strong{terra} package, and \code{\link[maxnet:maxnet]{maxnet::maxnet()}} (see the predict function therein)
 }

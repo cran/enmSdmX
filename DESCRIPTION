@@ -1,8 +1,8 @@
 Package: enmSdmX
 Type: Package
 Title: Species Distribution Modeling and Ecological Niche Modeling
-Version: 1.2.12
-Date: 2025-03-289
+Version: 1.2.14
+Date: 2026-12-11
 Authors@R: 
 	c(
 		person(
@@ -29,19 +29,20 @@ Description: Implements species distribution modeling and ecological niche
 Depends: R (>= 4.0.0)
 Imports: AICcmodavg, boot, cowplot, data.table, doParallel, DT,
         foreach, gbm, ggplot2, graphics, ks, maxnet, methods, mgcv,
-        omnibus, parallel, predicts, ranger, rJava, scales, sf, shiny,
-        sp, statisfactory, stats, terra, utils
-Suggests:
+        omnibus (>= 1.2.16), parallel, predicts, ranger, rJava, scales,
+        sf, shiny, sp, statisfactory, stats, terra, utils
+Suggests: brglm2, cluster, knitr, pkgdown, rgbif, rmarkdown
 LazyData: true
-LazyLoad: yes
-URL: https://github.com/adamlilith/enmSdmX
+URL: https://adamlilith.github.io/enmSdmX/,
+        https://github.com/adamlilith/enmSdmX
 BugReports: https://github.com/adamlilith/enmSdmX/issues
 Encoding: UTF-8
 License: MIT + file LICENSE
-RoxygenNote: 7.3.2
+Config/roxygen2/version: 8.1.2
 NeedsCompilation: no
-Packaged: 2025-03-29 05:15:57 UTC; adame
-Author: Adam B. Smith [cre, aut] (<https://orcid.org/0000-0002-6420-1659>)
+Packaged: 2026-12-12 04:11:01 UTC; adame
+Author: Adam B. Smith [cre, aut] (ORCID:
+    <https://orcid.org/0000-0002-6420-1659>)
 Maintainer: Adam B. Smith <adam.smith@mobot.org>
 Repository: CRAN
-Date/Publication: 2025-03-29 05:30:08 UTC
+Date/Publication: 2026-12-12 05:00:03 UTC

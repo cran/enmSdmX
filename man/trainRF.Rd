@@ -21,42 +21,42 @@ trainRF(
 \arguments{
 \item{data}{Data frame.}
 
-\item{resp}{Response variable. This is either the name of the column in \code{data} or an integer indicating the column in \code{data} that has the response variable. The default is to use the first column in \code{data} as the response.}
+\item{resp}{Response variable. This is either the name of the column in data or an integer indicating the column in data that has the response variable. The default is to use the first column in data as the response.}
 
-\item{preds}{Character vector or integer vector. Names of columns or column indices of predictors. The default is to use the second and subsequent columns in \code{data}.}
+\item{preds}{Character vector or integer vector. Names of columns or column indices of predictors. The default is to use the second and subsequent columns in data.}
 
-\item{numTrees}{Vector of number of trees to grow. All possible combinations of \code{mtry} and \code{numTrees} will be assessed.}
+\item{numTrees}{Vector of number of trees to grow. All possible combinations of mtry and numTrees will be assessed.}
 
-\item{mtryIncrement}{Positive integer (default is 2).  Number of predictors to add to \code{mtry} until all predictors are in each tree.}
+\item{mtryIncrement}{Positive integer (default is 2).  Number of predictors to add to mtry until all predictors are in each tree.}
 
-\item{w}{Weights. For random forests, weights are simply used as relative probabilities of selecting a row in \code{data} to be used in a particular tree. This argument takes any of:
+\item{w}{Weights. For random forests, weights are simply used as relative probabilities of selecting a row in data to be used in a particular tree. This argument takes any of:
 \itemize{
-\item \code{TRUE}: Causes the total weight of presences to equal the total weight of absences (if \code{binary = TRUE})
-    \item \code{FALSE}: Each datum is assigned a weight of 1.
- \item A numeric vector of weights, one per row in \code{data}.
-    \item The name of the column in \code{data} that contains site weights.
+\item TRUE: Causes the total weight of presences to equal the total weight of absences (if binary = TRUE)
+\item FALSE: Each datum is assigned a weight of 1.
+\item A numeric vector of weights, one per row in data.
+\item The name of the column in data that contains site weights.
 }}
 
-\item{binary}{Logical. If \code{TRUE} (default) then the response is converted to a binary factor with levels 0 and 1. Otherwise, this argument has no effect and the response will be assumed to be a real number.}
+\item{binary}{Logical. If TRUE (default) then the response is converted to a binary factor with levels 0 and 1. Otherwise, this argument has no effect and the response will be assumed to be a real number.}
 
 \item{out}{Character vector. One or more values:
 \itemize{
-    \item    \code{'model'}: Model with the lowest out-of-bag (OOB) error rate.
-    \item    \code{'models'}: All models evaluated, sorted from lowest to highest OOB.
-    \item    \code{'tuning'}: Data frame with tuning parameters, one row per model, sorted by OOB error rate.
+\item 'model': Model with the lowest out-of-bag (OOB) error rate.
+\item 'models': All models evaluated, sorted from lowest to highest OOB.
+\item 'tuning': Data frame with tuning parameters, one row per model, sorted by OOB error rate.
 }}
 
-\item{cores}{Number of cores to use. Default is 1. If you have issues when \code{cores} > 1, please see the \code{\link{troubleshooting_parallel_operations}} guide.}
+\item{cores}{Number of cores to use. Default is 1. If you have issues when cores > 1, please see the \code{\link[=troubleshooting_parallel_operations]{troubleshooting_parallel_operations()}} guide.}
 
-\item{verbose}{Logical. If \code{TRUE} then display progress for finding optimal value of \code{mtry}.}
+\item{verbose}{Logical. If TRUE then display progress for finding optimal value of mtry.}
 
-\item{...}{Arguments to pass to \code{\link[ranger]{ranger}}. Of note, \code{num.threads} will allow for multi-threaded computation of each RF. However, it could be problemmatic to use this when \code{cores} > 1. Also of note, \code{save.memory} reduces speed but may make larger jobs possible.}
+\item{...}{Arguments to pass to \code{\link[ranger:ranger]{ranger::ranger()}}. Of note, num.threads will allow for multi-threaded computation of each RF. However, it could be problemmatic to use this when cores > 1. Also of note, save.memory reduces speed but may make larger jobs possible.}
 }
 \value{
-The object that is returned depends on the value of the \code{out} argument. It can be a model object, a data frame, a list of models, or a list of all two or more of these.
+The object that is returned depends on the value of the out argument. It can be a model object, a data frame, a list of models, or a list of all two or more of these.
 }
 \description{
-This function trains a random forest model. It identifies the optimal number of trees and value for \code{mtry} (number of variables sampled as candidates at each split) using out-of-bag error (OOB). The number of trees in each candidate model is set by the user with argument \code{numTrees}. The number of predictors to test per split, \code{mtry}, is found by exploring a range of values. If the response (\code{y}) is a factor, the starting value for \code{mtry} is \code{max(1, floor(p / 3))}, where \code{p} is the number of predictors. If the response is not a factor, the starting value is \code{max(1, floor(sqrt(p)))}. Values y\code{mtryIncrement} argument until the total number of predictors is used.  See \code{\link[ranger]{ranger}} for more details.
+This function trains a random forest model. It identifies the optimal number of trees and value for mtry (number of variables sampled as candidates at each split) using out-of-bag error (OOB). The number of trees in each candidate model is set by the user with argument numTrees. The number of predictors to test per split, mtry, is found by exploring a range of values. If the response (y) is a factor, the starting value for mtry is max(1, floor(p / 3)), where p is the number of predictors. If the response is not a factor, the starting value is max(1, floor(sqrt(p))). Values ymtryIncrement argument until the total number of predictors is used.  See \code{\link[ranger:ranger]{ranger::ranger()}} for more details.
 
 The output of the function is any or all of: a table with out-of-bag (OOB) error of evaluated models; all evaluated models; and/or the single model with the lowest OOB error.
 }
@@ -223,65 +223,6 @@ names(maps) <- c('MaxEnt', 'MaxNet', 'GLM', 'GAM', 'NSs', 'BRTs', 'RFs')
 fun <- function() plot(occs, col='black', pch=3, add=TRUE)
 plot(maps, fun = fun, nc = 4)
 
-### compare model responses to BIO12 (mean annual precipitation)
-################################################################
-
-# make a data frame holding all other variables at mean across occurrences,
-# varying only BIO12
-occEnvMeans <- colMeans(occEnv, na.rm=TRUE)
-occEnvMeans <- rbind(occEnvMeans)
-occEnvMeans <- as.data.frame(occEnvMeans)
-climFrame <- occEnvMeans[rep(1, 100), ]
-rownames(climFrame) <- NULL
-
-minBio12 <- min(env$bio12)
-maxBio12 <- max(env$bio12)
-climFrame$bio12 <- seq(minBio12, maxBio12, length.out=100)
-
-predMx <- predictEnmSdm(mx, climFrame)
-predMn <- predictEnmSdm(mn, climFrame)
-predGl <- predictEnmSdm(gl, climFrame)
-predGa <- predictEnmSdm(ga, climFrame)
-predNat <- predictEnmSdm(ns, climFrame)
-predBrt <- predictEnmSdm(brt, climFrame)
-predRf <- predictEnmSdm(rf, climFrame)
-
-
-plot(climFrame$bio12, predMx,
-xlab='BIO12', ylab='Prediction', type='l', ylim=c(0, 1))
-
-lines(climFrame$bio12, predMn, lty='solid', col='red')
-lines(climFrame$bio12, predGl, lty='dotted', col='blue')
-lines(climFrame$bio12, predGa, lty='dashed', col='green')
-lines(climFrame$bio12, predNat, lty=4, col='purple')
-lines(climFrame$bio12, predBrt, lty=5, col='orange')
-lines(climFrame$bio12, predRf, lty=6, col='cyan')
-
-legend(
-   'topleft',
-   inset = 0.01,
-   legend = c(
-	'MaxEnt',
-	'MaxNet',
-	'GLM',
-	'GAM',
-	'NS',
-	'BRT',
-	'RF'
-   ),
-   lty = c(1, 1:6),
-   col = c(
-	'black',
-	'red',
-	'blue',
-	'green',
-	'purple',
-	'orange',
-	'cyan'
-   ),
-   bg = 'white'
-)
-
 ### compare response curves ###
 ###############################
 
@@ -301,5 +242,5 @@ print(responses)
 
 }
 \seealso{
-\code{\link[ranger]{ranger}}
+\code{\link[ranger:ranger]{ranger::ranger()}}
 }
